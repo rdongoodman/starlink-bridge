@@ -1,0 +1,57 @@
+---
+alwaysApply: true
+---
+
+# Starlink Telemetry Alert & Webhook Bridge — Project Rules
+
+## 1. Project & File Discipline
+1. Pure Go (standard library preferred). Final output compiles to one static binary with zero runtime dependencies.
+2. Check Go version before running commands; never add third-party Go dependencies without asking first.
+3. Maximum 200 lines per `.go` file. Split by responsibility before exceeding 200 lines.
+4. One responsibility per file. No `utils.go`, no `helpers.go`, no god files, no unsolicited files or premature abstractions.
+
+## 2. Core Architecture Boundaries (4-Stage Pipeline)
+5. Deterministic, zero-LLM core: no AI/LLM calls, SDKs, or external inference APIs anywhere inside polling, resolving, state, or webhook dispatch.
+6. Strict package separation:
+   - `internal/poller` — only fetches batches from Starlink API (or local mock) and respects rate limits.
+   - `internal/resolver` — only maps numeric `ActiveAlert` codes using `metadata.enums.AlertsByDeviceType` from that response.
+   - `internal/state` — only computes transitions (`alert.opened`, `alert.cleared`, `terminal.silent`) and flap suppression.
+   - `internal/dispatcher` — only signs and sends HMAC webhooks with backoff retries and dead-letter logging.
+   - `cmd/bridge` — wires packages together; zero business logic.
+   - `cmd/mockstream` — standalone local mock server for testing.
+7. Never hardcode alert enums. Always resolve dynamically from the response's `metadata.enums` dictionary. Log and preserve unknown codes; never drop them silently.
+8. Missing or delayed heartbeats past the configured timeout must trigger `terminal.silent`, never be treated as all clear.
+
+## 3. Error Handling & Reliability
+9. Never swallow errors (`_ = err`). Handle, retry with context, or surface every error explicitly.
+10. No `panic()` in runtime code (only allowed for unrecoverable startup misconfiguration in `main()`).
+11. Every outbound HTTP call must use `context.Context` timeouts and exponential backoff with jitter.
+12. Handle `SIGINT`/`SIGTERM` gracefully: stop polling, finish in-flight webhook sends, and flush state before exiting.
+
+## 4. Security & Configuration
+13. Zero hardcoded secrets. Load API keys, webhook URLs, and HMAC secrets strictly from environment variables (or gitignored `.env`).
+14. Every outgoing webhook must include `X-Signature-SHA256`, a timestamp, and a unique `event_id` for idempotency.
+15. Use Go's built-in `log/slog`. Never log Authorization headers, API tokens, or raw HMAC secrets.
+
+## 5. Testing & Workflow
+16. Every transition rule in `internal/state` and enum remap in `internal/resolver` gets a table-driven `_test.go` covering normal, flapping, blackout, and mid-stream enum remap cases.
+17. Never assume `go`, `docker`, or any CLI tool is installed—always instruct checking `--version` before running build/test commands.
+18. Keep diffs small and strictly scoped to the current request. Stop and ask if a contract or schema detail is unclear.
+
+## 6. Starlink Rate & Token Discipline
+19. Cache 15-minute bearer tokens and refresh only near expiry or on `401` (respecting Starlink's 1,000 token req / 15 min / IP limit).
+20. Enforce a token-bucket rate limiter inside `internal/poller` respecting the 250 req/min per-account sliding window with safety margin and exponential backoff on `HTTP 429`.
+
+## 7. Outbound Webhook Resilience
+21. Per-destination circuit breaker: if a target endpoint fails repeatedly (e.g., 5 of last 10 attempts), open the circuit and route straight to retry queue so one dead endpoint never stalls others.
+22. Exponential backoff with full jitter and a hard max delay cap (e.g., 1 hour). Store exhausted events in a replayable dead-letter queue (DLQ).
+23. Retry transient network errors, `408`, `429`, and `5xx`. Do not endlessly retry permanent `4xx` errors (`400`, `404`, etc.).
+
+## 8. Operational Visibility
+24. Expose minimal local `/healthz` and `/metrics` endpoints (poll latency, active alerts, DLQ depth).
+
+## 9. Anti-Patch & Root-Cause Discipline
+25. Fix root causes, never symptoms. Do not silence bugs with fallback defaults, swallowed errors, extra `if` wrappers, sleeps, or duplicate retry loops.
+26. Two-strike stop rule: if a fix fails twice in a row, stop immediately, revert the broken attempt, state the wrong assumption, and wait for direction.
+27. No speculative edits or scope creep. Note unrelated issues in one line; do not refactor untouched files.
+28. Verify before declaring done: run `go build ./...` and `go test ./...` and report exact output.
