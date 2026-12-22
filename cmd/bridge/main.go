@@ -21,9 +21,15 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	page, err := newStatusPage()
+	if err != nil {
+		slog.Error("status page", "err", err)
+		os.Exit(1)
+	}
+
 	app := newApp(cfg)
 	go func() {
-		if err := serveOps(ctx, cfg.OpsListen, app.metrics); err != nil {
+		if err := serveOps(ctx, cfg.OpsListen, app.metrics, app.status, page); err != nil {
 			slog.Error("ops server", "err", err)
 			stop()
 		}

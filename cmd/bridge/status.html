@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="refresh" content="5">
+  <title>Starlink Bridge Status</title>
+  <style>
+    body { background:#0d1117; color:#e6edf3; font-family:Segoe UI,system-ui,sans-serif; margin:1.5rem; }
+    h1 { font-size:1.4rem; margin-bottom:0.5rem; }
+    .summary { display:flex; flex-wrap:wrap; gap:1rem; margin:1rem 0; }
+    .card { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:0.75rem 1rem; min-width:10rem; }
+    .card label { display:block; font-size:0.75rem; color:#8b949e; text-transform:uppercase; letter-spacing:0.04em; }
+    .ok { color:#3fb950; }
+    .wait { color:#d29922; }
+    table { width:100%; border-collapse:collapse; margin-top:1rem; font-size:0.9rem; }
+    th, td { border:1px solid #30363d; padding:0.5rem 0.65rem; text-align:left; vertical-align:top; }
+    th { background:#161b22; }
+    tr.row-active td:first-child { border-left:4px solid #f85149; }
+    tr.row-silent td:first-child { border-left:4px solid #d29922; }
+    tr.row-healthy td:first-child { border-left:4px solid #3fb950; }
+    .muted { color:#8b949e; font-size:0.85rem; }
+    .matrix-section { margin:1rem 0 0.5rem; }
+    .matrix-section h2 { font-size:0.95rem; font-weight:600; margin:0 0 0.35rem; }
+    .matrix-legend { font-size:0.75rem; color:#8b949e; margin-bottom:0.4rem; }
+    .matrix-legend span { margin-right:0.75rem; }
+    .matrix-legend i { display:inline-block; width:10px; height:10px; border-radius:1px; margin-right:0.25rem; vertical-align:middle; }
+    .matrix {
+      display:flex; flex-wrap:wrap; gap:2px; width:100%; max-width:640px;
+      padding:0.35rem; background:#161b22; border:1px solid #30363d; border-radius:8px;
+    }
+    .matrix-cell {
+      width:10px; height:10px; border-radius:1px; flex:0 0 auto; cursor:default;
+      box-sizing:border-box; border:1px solid #0d1117;
+    }
+    .matrix-cell.row-active { background:#f85149; }
+    .matrix-cell.row-silent { background:#d29922; }
+    .matrix-cell.row-healthy { background:#3fb950; }
+  </style>
+</head>
+<body>
+  <h1>Starlink Telemetry Bridge</h1>
+  <p class="muted">Read-only status · auto-refresh 5s</p>
+  <div class="summary">
+    <div class="card"><label>Health</label><span class="{{.HealthClass}}">{{.Health}}</span></div>
+    <div class="card"><label>Last poll (UTC)</label>{{.LastPoll}}</div>
+    <div class="card"><label>Tracked dishes</label>{{.TrackedDishes}}</div>
+    <div class="card"><label>Active alerts</label>{{.ActiveAlerts}}</div>
+    <div class="card"><label>DLQ depth</label>{{.DLQDepth}}</div>
+  </div>
+  <section class="matrix-section" aria-label="Fleet matrix">
+    <h2>Fleet Matrix</h2>
+    <p class="matrix-legend">
+      <span><i class="matrix-cell row-active"></i>alert</span>
+      <span><i class="matrix-cell row-silent"></i>silent</span>
+      <span><i class="matrix-cell row-healthy"></i>healthy</span>
+      · exceptions first, same order as table
+    </p>
+    <div class="matrix">
+      {{range .Dishes}}
+      <span class="matrix-cell {{.RowClass}}" title="{{.DeviceID}} — {{.StateLabel}} — {{.Details}}"></span>
+      {{end}}
+    </div>
+  </section>
+  <table>
+    <thead>
+      <tr>
+        <th>Device</th>
+        <th>Type</th>
+        <th>State</th>
+        <th>Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Dishes}}
+      <tr class="{{.RowClass}}">
+        <td>{{.DeviceID}}</td>
+        <td>{{.DeviceTypeKey}}</td>
+        <td>{{.StateLabel}}</td>
+        <td>{{.Details}}</td>
+      </tr>
+      {{else}}
+      <tr><td colspan="4" class="muted">No devices tracked yet.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</body>
+</html>

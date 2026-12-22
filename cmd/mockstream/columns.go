@@ -12,6 +12,10 @@ var utColumnNames = []string{
 }
 
 func utRow(active []int) []any {
+	return utRowDevice(mockDeviceID, active)
+}
+
+func utRowDevice(deviceID string, active []int) []any {
 	codes := make([]any, len(active))
 	for i, c := range active {
 		codes[i] = c
@@ -19,7 +23,7 @@ func utRow(active []int) []any {
 	return []any{
 		"u",
 		time.Now().UnixNano(),
-		mockDeviceID,
+		deviceID,
 		codes,
 	}
 }

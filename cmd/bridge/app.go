@@ -21,6 +21,7 @@ type bridgeApp struct {
 	dispatch  *dispatcher.Dispatcher
 	dlq       *dispatcher.DLQ
 	metrics   *metricsStore
+	status    *statusStore
 	dests     []dispatcher.Destination
 	inflight  sync.WaitGroup
 }
@@ -37,6 +38,7 @@ func newApp(cfg config) *bridgeApp {
 		dispatch: dispatcher.New(dlq, httpClient),
 		dlq:      dlq,
 		metrics:  &metricsStore{},
+		status:   newStatusStore(cfg.FlapState.SilenceTimeout),
 		dests:    cfg.Destinations,
 	}
 }
@@ -56,7 +58,9 @@ func (a *bridgeApp) run(ctx context.Context) error {
 		latency := time.Since(start)
 		if err != nil {
 			slog.Error("poll failed", "err", err, "latency_ms", latency.Milliseconds())
-			a.metrics.recordPoll(latency, false, 0, a.dlq.Depth())
+			depth := a.dlq.Depth()
+			a.metrics.recordPoll(latency, false, 0, depth)
+			a.status.recordPollFailure(depth)
 			continue
 		}
 
@@ -64,10 +68,14 @@ func (a *bridgeApp) run(ctx context.Context) error {
 		events, err := a.engine.ProcessPoll(batch, resolved)
 		if err != nil {
 			slog.Error("state failed", "err", err)
-			a.metrics.recordPoll(latency, false, len(resolved.Alerts), a.dlq.Depth())
+			depth := a.dlq.Depth()
+			a.metrics.recordPoll(latency, false, len(resolved.Alerts), depth)
+			a.status.recordPollFailure(depth)
 			continue
 		}
-		a.metrics.recordPoll(latency, true, len(resolved.Alerts), a.dlq.Depth())
+		depth := a.dlq.Depth()
+		a.metrics.recordPoll(latency, true, len(resolved.Alerts), depth)
+		a.status.recordCycle(batch, resolved, events, depth)
 
 		for _, ev := range events {
 			ev := ev
@@ -79,7 +87,9 @@ func (a *bridgeApp) run(ctx context.Context) error {
 					if err := a.dispatch.Send(ctx, dest, ev); err != nil {
 						slog.Error("dispatch failed", "dest", dest.ID, "event_id", ev.EventID, "err", err)
 					}
-					a.metrics.recordPoll(latency, true, len(resolved.Alerts), a.dlq.Depth())
+					depth := a.dlq.Depth()
+					a.metrics.recordPoll(latency, true, len(resolved.Alerts), depth)
+					a.status.setDLQDepth(depth)
 				}()
 			}
 			if len(a.dests) == 0 {

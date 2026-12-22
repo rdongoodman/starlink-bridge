@@ -9,11 +9,12 @@ const (
 	scenarioFlap      scenarioKind = "flap"
 	scenarioBlackout  scenarioKind = "blackout"
 	scenarioEnumRemap scenarioKind = "enum_remap"
+	scenarioFleet     scenarioKind = "fleet"
 )
 
 func parseScenario(name string) (scenarioKind, error) {
 	switch scenarioKind(name) {
-	case scenarioNormal, scenarioFlap, scenarioBlackout, scenarioEnumRemap:
+	case scenarioNormal, scenarioFlap, scenarioBlackout, scenarioEnumRemap, scenarioFleet:
 		return scenarioKind(name), nil
 	default:
 		return "", fmt.Errorf("unknown scenario %q", name)
@@ -49,6 +50,8 @@ func (e *scenarioEngine) next() (values []any, alertsByDevice map[string]map[str
 		return []any{}, alertsByDevice
 	case scenarioEnumRemap:
 		return []any{utRow([]int{79})}, alertsByDevice
+	case scenarioFleet:
+		return fleetBatch(e.seq), fleetAlertsEnum()
 	default:
 		return []any{utRow([]int{82})}, alertsByDevice
 	}
