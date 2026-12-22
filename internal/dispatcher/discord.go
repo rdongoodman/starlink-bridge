@@ -69,13 +69,17 @@ func discordFields(ev state.Event) []map[string]string {
 		}
 	}
 	alert := fmt.Sprintf("%s (%d)", ev.AlertName, ev.AlertCode)
-	return []map[string]string{
+	fields := []map[string]string{
 		field("Device", ev.DeviceID),
 		field("Type", ev.DeviceTypeKey),
 		field("Alert", alert),
 		field("Known", strconv.FormatBool(ev.Known)),
 		field("Event ID", ev.EventID),
 	}
+	if ev.SuggestedAction != "" {
+		fields = append(fields, field("Suggested Action", ev.SuggestedAction))
+	}
+	return fields
 }
 
 func field(name, value string) map[string]string {

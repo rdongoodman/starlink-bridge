@@ -51,7 +51,7 @@ func (e *scenarioEngine) next() (values []any, alertsByDevice map[string]map[str
 	case scenarioEnumRemap:
 		return []any{utRow([]int{79})}, alertsByDevice
 	case scenarioFleet:
-		return fleetBatch(e.seq), fleetAlertsEnum()
+		return fleetBatch(e.seq, nil), fleetAlertsEnum()
 	default:
 		return []any{utRow([]int{82})}, alertsByDevice
 	}

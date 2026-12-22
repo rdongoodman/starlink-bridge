@@ -34,7 +34,6 @@ func TestScenarioFleetBatch(t *testing.T) {
 	var healthy, alertKnown, alertUnknown int
 	for _, v := range values0 {
 		row := v.([]any)
-		id := row[2].(string)
 		alerts := row[3].([]any)
 		switch {
 		case len(alerts) == 0:
@@ -44,14 +43,14 @@ func TestScenarioFleetBatch(t *testing.T) {
 		case codeInt(alerts[0]) == 999:
 			alertUnknown++
 		}
-		_ = id
 	}
 	silentCount := fleetSilentEnd - fleetSilentStart + 1
 	if healthy != fleetHealthyEnd+silentCount {
 		t.Fatalf("healthy: %d want %d", healthy, fleetHealthyEnd+silentCount)
 	}
-	if alertKnown != fleetAlertEnd-fleetAlertStart-1 {
-		t.Fatalf("known alerts: %d", alertKnown)
+	wantKnown := fleetAlertEnd - fleetAlertStart - 1
+	if alertKnown != wantKnown {
+		t.Fatalf("known alerts: %d want %d", alertKnown, wantKnown)
 	}
 	if alertUnknown != 2 {
 		t.Fatalf("unknown alerts: %d", alertUnknown)

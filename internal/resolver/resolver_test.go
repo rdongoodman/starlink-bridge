@@ -33,8 +33,14 @@ func TestResolveKnownAndUnknown(t *testing.T) {
 	if !res.Alerts[0].Known || res.Alerts[0].AlertName != "software_update_reboot_pending" {
 		t.Fatalf("known alert: %+v", res.Alerts[0])
 	}
+	if res.Alerts[0].SuggestedAction == "" {
+		t.Fatal("expected suggested_action on known mapped alert")
+	}
 	if res.Alerts[1].Known || res.Alerts[1].AlertName != "unknown:999" {
 		t.Fatalf("unknown alert: %+v", res.Alerts[1])
+	}
+	if res.Alerts[1].SuggestedAction != "" {
+		t.Fatal("unknown alert should omit suggested_action")
 	}
 	if len(res.Remaps) != 0 {
 		t.Fatalf("remaps: %+v", res.Remaps)

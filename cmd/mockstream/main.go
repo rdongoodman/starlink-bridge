@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
 	"log/slog"
 	"net/http"
 	"os"
@@ -12,7 +13,11 @@ import (
 )
 
 func main() {
+	disrupt := flag.Duration("disrupt-interval", 0, "fleet scenario: cycle a few dishes through healthy, silent, alert, and resolved")
+	flag.Parse()
+
 	cfg := loadConfig()
+	cfg.DisruptInterval = *disrupt
 	srv, err := newServer(cfg)
 	if err != nil {
 		slog.Error("config", "err", err)
@@ -35,6 +40,7 @@ func main() {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	srv.runBackground(ctx)
 	<-ctx.Done()
 
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)

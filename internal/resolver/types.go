@@ -5,8 +5,9 @@ type ResolvedAlert struct {
 	DeviceTypeKey string `json:"device_type_key"`
 	DeviceID      string `json:"device_id"`
 	AlertCode     int    `json:"alert_code"`
-	AlertName     string `json:"alert_name"`
-	Known         bool   `json:"known"`
+	AlertName        string `json:"alert_name"`
+	Known            bool   `json:"known"`
+	SuggestedAction  string `json:"suggested_action,omitempty"`
 }
 
 // AlertRemap surfaces a mid-stream enum name change while a code stays active (§2.3).

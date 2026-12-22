@@ -3,13 +3,15 @@ package main
 import (
 	"os"
 	"strings"
+	"time"
 )
 
 // Env defaults documented in cmd/mockstream/README.md.
 type config struct {
-	ListenAddr     string
-	Scenario       string
-	RequireBearer  bool
+	ListenAddr        string
+	Scenario          string
+	RequireBearer     bool
+	DisruptInterval   time.Duration
 }
 
 func loadConfig() config {

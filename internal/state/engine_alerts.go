@@ -161,6 +161,7 @@ func (e *Engine) mkOpenedAt(now time.Time, devID, typeKey string, code int, name
 		AlertCode:             code,
 		AlertName:             name,
 		Known:                 known,
+		SuggestedAction:       suggestedActionForEvent(name, known),
 		FirstSeenAt:           rfc3339(first),
 		ConfirmedAt:           rfc3339(confirmed),
 	}, nil
@@ -182,6 +183,7 @@ func (e *Engine) mkCleared(now time.Time, devID, typeKey string, code int, tr *a
 		AlertCode:             code,
 		AlertName:             tr.name,
 		Known:                 tr.known,
+		SuggestedAction:       suggestedActionForEvent(tr.name, tr.known),
 		ClearedAt:             rfc3339(now),
 		LastSeenAt:            rfc3339(tr.lastSeen),
 	}, nil

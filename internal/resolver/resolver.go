@@ -35,11 +35,12 @@ func (r *Resolver) ResolveRow(row poller.ParsedRow) Result {
 		active[code] = struct{}{}
 		name, known := lookupAlertName(table, code)
 		ra := ResolvedAlert{
-			DeviceTypeKey: row.DeviceTypeKey,
-			DeviceID:      row.DeviceID,
-			AlertCode:     code,
-			AlertName:     name,
-			Known:         known,
+			DeviceTypeKey:   row.DeviceTypeKey,
+			DeviceID:        row.DeviceID,
+			AlertCode:       code,
+			AlertName:       name,
+			Known:           known,
+			SuggestedAction: SuggestedActionForName(name),
 		}
 		out.Alerts = append(out.Alerts, ra)
 

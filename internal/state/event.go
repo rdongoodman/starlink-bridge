@@ -19,8 +19,9 @@ type Event struct {
 	AccountPollSeq        int    `json:"account_poll_seq"`
 
 	AlertCode   int    `json:"alert_code,omitempty"`
-	AlertName   string `json:"alert_name,omitempty"`
-	Known       bool   `json:"known,omitempty"`
+	AlertName        string `json:"alert_name,omitempty"`
+	Known            bool   `json:"known,omitempty"`
+	SuggestedAction  string `json:"suggested_action,omitempty"`
 	FirstSeenAt string `json:"first_seen_at,omitempty"`
 	ConfirmedAt string `json:"confirmed_at,omitempty"`
 	ClearedAt   string `json:"cleared_at,omitempty"`

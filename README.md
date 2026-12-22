@@ -1,8 +1,21 @@
 # Starlink Telemetry Alert & Webhook Bridge
 
+**v0.1 Beta** — built against the public Starlink Enterprise V2 Telemetry API specification; tested locally against `cmd/mockstream`.
+
 Deterministic Go service that polls Starlink’s telemetry stream API (or a local mock), resolves `ActiveAlert` codes from each response’s `metadata.enums.AlertsByDeviceType`, computes edge transitions (`alert.opened`, `alert.cleared`, `terminal.silent`), and dispatches webhooks (HMAC generic and/or Discord).
 
 Module: `starlink-bridge` · Remote: [github.com/rdongoodman/starlink-bridge](https://github.com/rdongoodman/starlink-bridge)
+
+## Quick setup (v0.1 Beta)
+
+1. **Get the binary** — Download `bridge` for your OS/arch from [GitHub Releases](https://github.com/rdongoodman/starlink-bridge/releases), or build/run with Docker: `docker build -t starlink-bridge:local .` (see [docs/build.md](docs/build.md)).
+2. **Configure** — Copy [`.env.example`](.env.example) to `.env` and set your Starlink **Client ID** (`STARLINK_CLIENT_ID`), **Client Secret** (`STARLINK_CLIENT_SECRET`), and a **webhook** (`WEBHOOK_URL` + `WEBHOOK_HMAC_SECRET`) and/or **Discord URL** (`BRIDGE_DISCORD_WEBHOOK_URL`).
+3. **Run** — Load env vars and start the bridge (`bridge` / `bridge.exe`, or `docker run` with `-e` flags). Open `http://127.0.0.1:9090/status` (if using the default ops address) for the local status board.
+
+## Community & feedback
+
+- **Live API feedback** — Please use [GitHub Issues](https://github.com/rdongoodman/starlink-bridge/issues) for bugs, contract mismatches, and production telemetry quirks.
+- **Support development** — GitHub Sponsors: *link coming soon.*
 
 ## Architecture
 
@@ -91,7 +104,7 @@ For **live** Starlink, leave token/telemetry URLs unset. For **local mock**, poi
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `BRIDGE_OPS_LISTEN_ADDR` | `127.0.0.1:9090` | `/healthz`, `/metrics` |
+| `BRIDGE_OPS_LISTEN_ADDR` | `127.0.0.1:9090` | `/healthz`, `/metrics`, `/status` |
 | `BRIDGE_DLQ_PATH` | (none) | Append-only DLQ JSONL file |
 | `BRIDGE_POLL_BATCH_SIZE` | `1000` | Telemetry request `batchSize` |
 | `BRIDGE_POLL_MAX_LINGER_MS` | `15000` | Telemetry request `maxLingerMs` |

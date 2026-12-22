@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"log/slog"
@@ -23,6 +24,7 @@ type pollRequest struct {
 type server struct {
 	cfg    config
 	engine *scenarioEngine
+	fleet  *fleetController
 	mu     sync.Mutex
 }
 
@@ -31,7 +33,24 @@ func newServer(cfg config) (*server, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &server{cfg: cfg, engine: newScenarioEngine(kind)}, nil
+	s := &server{cfg: cfg, engine: newScenarioEngine(kind)}
+	if kind == scenarioFleet {
+		s.fleet = newFleetController(cfg.DisruptInterval)
+	}
+	return s, nil
+}
+
+func (s *server) runBackground(ctx context.Context) {
+	if s.fleet != nil {
+		go s.fleet.runDisrupt(ctx)
+	}
+}
+
+func (s *server) nextBatch() ([]any, map[string]map[string]string) {
+	if s.fleet != nil {
+		return s.fleet.poll()
+	}
+	return s.engine.next()
 }
 
 func (s *server) handler(w http.ResponseWriter, r *http.Request) {
@@ -67,7 +86,7 @@ func (s *server) handler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.mu.Lock()
-	values, alerts := s.engine.next()
+	values, alerts := s.nextBatch()
 	s.mu.Unlock()
 
 	resp := map[string]any{
@@ -111,5 +130,6 @@ func (s *server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc(telemetryPath, s.handler)
 	mux.HandleFunc(tokenPath, tokenStubHandler)
+	mux.HandleFunc(chaosPath, s.chaosHandler)
 	return mux
 }
