@@ -40,7 +40,9 @@ archives:
           - zip
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     files:
+      - START-HERE.txt
       - GETTING-STARTED.txt
+      - run-bridge.ps1
       - README.md
       - .env.example
 

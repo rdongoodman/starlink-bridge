@@ -1,0 +1,12 @@
+STARLINK-BRIDGE — read this first (30 seconds)
+============================================
+
+  1. Copy  .env.example  ->  .env
+  2. Open  .env  in Notepad — add Starlink Client ID/Secret + Discord OR webhook URL
+  3. Windows: right-click  run-bridge.ps1  -> Run with PowerShell
+     (or follow full steps in GETTING-STARTED.txt)
+
+Full instructions: open  GETTING-STARTED.txt  in this folder.
+
+No settings window — the program runs in the background; alerts go to Discord
+or your webhook. Optional dashboard: http://127.0.0.1:9090/status  (same PC).
