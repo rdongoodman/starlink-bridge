@@ -8,6 +8,8 @@ Module: `starlink-bridge` · Remote: [github.com/rdongoodman/starlink-bridge](ht
 
 ## Quick setup (v0.1 Beta)
 
+**Downloaded the release zip?** Open **`GETTING-STARTED.txt`** in the folder first (step-by-step instructions).
+
 1. **Get the binary** — Download `bridge` for your OS/arch from [GitHub Releases](https://github.com/rdongoodman/starlink-bridge/releases), or build/run with Docker: `docker build -t starlink-bridge:local .` (see [docs/build.md](docs/build.md)).
 2. **Configure** — Copy [`.env.example`](.env.example) to `.env` and set your Starlink **Client ID** (`STARLINK_CLIENT_ID`), **Client Secret** (`STARLINK_CLIENT_SECRET`), and a **webhook** (`WEBHOOK_URL` + `WEBHOOK_HMAC_SECRET`) and/or **Discord URL** (`BRIDGE_DISCORD_WEBHOOK_URL`).
 3. **Run** — Load env vars and start the bridge (`bridge` / `bridge.exe`, or `docker run` with `-e` flags). Open `http://127.0.0.1:9090/status` (if using the default ops address) for the local status board.

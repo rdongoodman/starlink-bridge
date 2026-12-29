@@ -1,0 +1,144 @@
+================================================================================
+  STARLINK-BRIDGE — START HERE (read this file first)
+  v0.1 Beta
+================================================================================
+
+WHAT THIS PROGRAM DOES
+----------------------
+starlink-bridge runs on your computer (or server). It watches your Starlink
+Enterprise telemetry in the background. When something IMPORTANT CHANGES, it
+sends you a notification. It does NOT replace the Starlink phone app.
+
+It notifies you when:
+  - An alert STARTS  (alert opened)
+  - An alert CLEARS  (alert cleared)
+  - A dish stops reporting for too long (terminal silent)
+
+It does NOT spam you on every routine poll—only when something changes.
+
+
+WHERE NOTIFICATIONS GO (pick one or both)
+-----------------------------------------
+1) DISCORD (easiest for most people)
+   - You need a Discord "webhook URL" for a channel.
+   - Set: BRIDGE_DISCORD_WEBHOOK_URL in your .env file (see below).
+   - Alerts show as messages in that Discord channel.
+
+2) YOUR OWN SYSTEM (for IT / automation)
+   - Set: WEBHOOK_URL and WEBHOOK_HMAC_SECRET in your .env file.
+   - Your server receives signed JSON events (see docs/contracts.md on GitHub).
+
+You must configure at least ONE of these, or the bridge will run but not send
+alerts anywhere.
+
+
+OPTIONAL: STATUS WEB PAGE (on the PC running the bridge)
+--------------------------------------------------------
+After the bridge is running, open in a web browser ON THAT SAME MACHINE:
+
+  http://127.0.0.1:9090/status
+
+This is a read-only dashboard (green / yellow / red dishes). It helps YOU see
+the fleet; most users rely on Discord or their webhook instead.
+
+
+WHAT YOU NEED BEFORE YOU START
+------------------------------
+  - Starlink API Client ID and Client Secret (Enterprise telemetry access)
+  - A place to receive alerts (Discord webhook URL and/or your webhook URL)
+  - This folder extracted from the release zip
+
+
+FILES IN THIS FOLDER
+--------------------
+  bridge / bridge.exe     The program (run this)
+  .env.example            Template for your settings — copy to .env
+  GETTING-STARTED.txt     This file
+  README.md               More technical detail (optional)
+
+
+WINDOWS — STEP BY STEP
+----------------------
+1. Put this folder somewhere permanent (not only Downloads), if you like.
+
+2. Copy ".env.example" to ".env" (same folder).
+
+3. Open ".env" in Notepad. Fill in:
+     STARLINK_CLIENT_ID=your_real_client_id
+     STARLINK_CLIENT_SECRET=your_real_secret
+     BRIDGE_DISCORD_WEBHOOK_URL=your_discord_webhook_url
+   (Or use WEBHOOK_URL + WEBHOOK_HMAC_SECRET instead of Discord.)
+
+4. Open PowerShell. Go to this folder, for example:
+     cd "C:\path\to\starlink-bridge_0.1.0-beta_windows_amd64"
+
+5. Load the .env file into this PowerShell session (paste all lines below):
+
+     Get-Content .env | ForEach-Object {
+       if ($_ -match '^\s*([^#=]+)=(.*)$') {
+         Set-Item -Path "env:$($matches[1].Trim())" -Value $matches[2].Trim()
+       }
+     }
+
+6. Start the bridge:
+     .\bridge.exe
+
+7. Leave the PowerShell window open while it runs.
+
+8. Check Discord (or your webhook target) for alerts.
+   Optional: open http://127.0.0.1:9090/status in your browser on this PC.
+
+
+LINUX / macOS — STEP BY STEP
+-----------------------------
+1. Copy .env.example to .env and edit with your values.
+
+2. In a terminal, export variables from .env (or set them in your shell profile).
+   Example:
+     set -a && source .env && set +a
+
+3. Run:
+     ./bridge
+
+4. Optional status page: http://127.0.0.1:9090/status on this machine.
+
+
+SETTINGS YOU CAN CHANGE (.env file)
+-----------------------------------
+Required:
+  STARLINK_CLIENT_ID          Starlink OAuth client ID
+  STARLINK_CLIENT_SECRET      Starlink OAuth client secret
+
+Notifications (at least one):
+  BRIDGE_DISCORD_WEBHOOK_URL  Discord incoming webhook URL
+  WEBHOOK_URL                 Your HTTPS endpoint for JSON events
+  WEBHOOK_HMAC_SECRET         Secret for signing (only with WEBHOOK_URL)
+
+Common optional:
+  BRIDGE_OPS_LISTEN_ADDR      Default 127.0.0.1:9090 (/healthz, /metrics, /status)
+  BRIDGE_SILENCE_TIMEOUT_SEC  Seconds before "terminal silent" (default 120)
+  BRIDGE_POLL_MAX_LINGER_MS   Telemetry long-poll ms (default 15000)
+
+For testing against the included mock server (developers only), point:
+  STARLINK_TOKEN_URL and STARLINK_TELEMETRY_URL at mockstream — see README.md.
+
+
+WHY INSTALL IT ON A COMPUTER?
+-----------------------------
+The bridge must stay running and reach:
+  - Starlink's API on the internet
+  - Discord or your webhook URL
+
+A home PC, mini-server, NAS (Docker), or cloud VM all work. Pick something that
+stays on. Your phone is usually where you READ Discord—not where you run this.
+
+
+BETA / HELP
+-----------
+This is v0.1 Beta. If something is unclear or broken, open an issue on GitHub:
+  https://github.com/rdongoodman/starlink-bridge/issues
+
+Full documentation:
+  https://github.com/rdongoodman/starlink-bridge
+
+================================================================================
